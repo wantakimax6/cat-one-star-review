@@ -87,6 +87,21 @@ function validateNoEdgeWhitespace(line: string): void {
   }
 }
 
+// A review that does not end in terminal sentence punctuation reads
+// unfinished: the gate only checks length, so a line cut off mid-word
+// or mid-sentence would still pass it, and the judge weighs a closing
+// line that lands the joke. Require the last character to be a full
+// stop, an exclamation mark, or a question mark, so a truncated or
+// unpunctuated line can never reach the file.
+function validateEndsWithTerminalPunctuation(line: string): void {
+  const last = line[line.length - 1];
+  if (last !== "." && last !== "!" && last !== "?") {
+    throw new Error(
+      "Review must end with terminal sentence punctuation (. ! or ?): a review without it reads unfinished and its closing line cannot land the joke.",
+    );
+  }
+}
+
 function validateSingleLine(line: string): void {
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("Review must be a single line.");
@@ -122,6 +137,7 @@ function validateLine(line: string): void {
   validateLength(line);
   validateNotBlank(line);
   validateNoEdgeWhitespace(line);
+  validateEndsWithTerminalPunctuation(line);
   validateSingleLine(line);
   validateNoControlChars(line);
   validateNoInvisibleChars(line);
